@@ -1,0 +1,195 @@
+<!-- NAVBAR -->
+<nav class="navbar">
+  <span class="logo">UNCHK</span>
+  <span class="title">Plateforme Universitaire</span>
+  <button *ngIf="isLoggedIn" (click)="logout()">Déconnexion</button>
+</nav>
+
+<!-- LOGIN -->
+<section *ngIf="!isLoggedIn" class="login-container">
+  <div class="login-card">
+    <h2>Bienvenue</h2>
+    <p>Université Cheikh Hamidou KANE</p>
+
+    <input type="email" placeholder="Email universitaire" [(ngModel)]="email">
+    <input type="password" placeholder="Mot de passe" [(ngModel)]="password">
+
+    <select [(ngModel)]="role">
+      <option value="">-- Profil --</option>
+      <option value="student">Étudiant</option>
+      <option value="teacher">Formateur</option>
+      <option value="admin">Administration</option>
+    </select>
+
+    <button class="login-btn" (click)="login()">Se connecter</button>
+    <p class="error">{{ errorMessage }}</p>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<main *ngIf="isLoggedIn" class="dashboard">
+
+  <!-- COURS RECENTS -->
+  <section class="card full">
+    <h3>Cours récents</h3>
+    <ul class="list">
+      <li *ngFor="let c of coursRecents">{{ c }}</li>
+    </ul>
+  </section>
+
+  <!-- ETUDIANT -->
+<section *ngIf="role==='student'" class="grid">
+
+  <div class="card">
+    <h4>Devoirs</h4>
+    <button (click)="voirDevoirs()">Voir</button>
+  </div>
+
+  <div class="card">
+    <h4>Examens</h4>
+    <button (click)="voirExamens()">Voir</button>
+  </div>
+
+</section>
+
+<!-- LISTE DES DEVOIRS -->
+<section *ngIf="showDevoirs" class="card full">
+  <h3>📘 Liste des devoirs</h3>
+
+  <table>
+    <tr>
+      <th>Titre</th>
+      <th>Cours</th>
+      <th>Date limite</th>
+    </tr>
+    <tr *ngFor="let d of devoirs">
+      <td>{{ d.titre }}</td>
+      <td>{{ d.cours }}</td>
+      <td>{{ d.date }}</td>
+    </tr>
+  </table>
+
+  <button class="secondary" (click)="fermerListes()">Fermer</button>
+</section>
+
+<!-- LISTE DES EXAMENS -->
+<section *ngIf="showExamens" class="card full">
+  <h3>📝 Liste des examens</h3>
+
+  <table>
+    <tr>
+      <th>Matière</th>
+      <th>Date</th>
+      <th>Salle</th>
+    </tr>
+    <tr *ngFor="let e of examens">
+      <td>{{ e.matiere }}</td>
+      <td>{{ e.date }}</td>
+      <td>{{ e.salle }}</td>
+    </tr>
+  </table>
+
+  <button class="secondary" (click)="fermerListes()">Fermer</button>
+</section>
+
+
+  <section *ngIf="role==='teacher'" class="dashboard">
+
+  <!-- COURS -->
+  <div class="card">
+    <h3>📚 Cours</h3>
+    <ul class="selectable">
+      <li *ngFor="let c of coursList; let i=index" 
+          (click)="selectionnerCours(i)"
+          [class.active]="indexCours===i">{{ c }}</li>
+    </ul>
+    <input type="text" placeholder="Nom du cours" [(ngModel)]="nouveauCours">
+    <div class="actions">
+      <button (click)="ajouterCours()">Ajouter</button>
+      <button [disabled]="indexCours===null" (click)="modifierCours()">Modifier</button>
+      <button class="danger" [disabled]="indexCours===null" (click)="supprimerCours()">Supprimer</button>
+    </div>
+  </div>
+
+  <!-- DEVOIRS -->
+  <div class="card">
+    <h3>📝 Devoirs</h3>
+    <ul class="selectable">
+      <li *ngFor="let d of devoirsList; let i=index" 
+          (click)="selectionnerDevoir(i)"
+          [class.active]="indexDevoir===i">{{ d.titre }}</li>
+    </ul>
+    <input type="text" placeholder="Titre du devoir" [(ngModel)]="nouveauDevoir">
+    <div class="actions">
+      <button (click)="ajouterDevoir()">Ajouter</button>
+      <button [disabled]="indexDevoir===null" (click)="modifierDevoir()">Modifier</button>
+      <button class="danger" [disabled]="indexDevoir===null" (click)="supprimerDevoir()">Supprimer</button>
+    </div>
+  </div>
+
+  <!-- EXAMENS -->
+  <div class="card">
+    <h3>📝 Examens</h3>
+    <ul class="selectable">
+      <li *ngFor="let e of examensList; let i=index" 
+          (click)="selectionnerExamen(i)"
+          [class.active]="indexExamen===i">{{ e.matiere }}</li>
+    </ul>
+    <input type="text" placeholder="Nom de l’examen" [(ngModel)]="nouvelExamen">
+    <div class="actions">
+      <button (click)="ajouterExamen()">Ajouter</button>
+      <button [disabled]="indexExamen===null" (click)="modifierExamen()">Modifier</button>
+      <button class="danger" [disabled]="indexExamen===null" (click)="supprimerExamen()">Supprimer</button>
+    </div>
+  </div>
+
+</section>
+<section *ngIf="role==='admin'" class="dashboard">
+
+  <!-- FORMATIONS -->
+  <div class="card">
+    <h3>📚 Formations</h3>
+    <ul class="selectable">
+      <li *ngFor="let f of formationsList; let i=index"
+          (click)="selectionnerFormation(i)"
+          [class.active]="indexFormation===i">{{ f }}</li>
+    </ul>
+    <input type="text" placeholder="Nom de la formation" [(ngModel)]="nouveauFormation">
+    <div class="actions">
+      <button (click)="ajouterFormation()">Ajouter</button>
+      <button [disabled]="indexFormation===null" (click)="modifierFormation()">Modifier</button>
+      <button class="danger" [disabled]="indexFormation===null" (click)="supprimerFormation()">Supprimer</button>
+    </div>
+  </div>
+
+  <!-- TUTEURS -->
+  <div class="card">
+    <h3>👨‍🏫 Tuteurs</h3>
+    <ul class="selectable">
+      <li *ngFor="let t of tuteursList; let i=index"
+          (click)="selectionnerTuteur(i)"
+          [class.active]="indexTuteur===i">{{ t }}</li>
+    </ul>
+    <input type="text" placeholder="Nom du tuteur" [(ngModel)]="nouveauTuteur">
+    <div class="actions">
+      <button (click)="ajouterTuteur()">Ajouter</button>
+      <button class="danger" [disabled]="indexTuteur===null" (click)="supprimerTuteur()">Supprimer</button>
+    </div>
+  </div>
+
+  <!-- PLANNING ACADÉMIQUE -->
+  <div class="card">
+    <h3>📅 Planning académique</h3>
+    <button (click)="action('Gérer planning')">Gérer</button>
+  </div>
+
+</section>
+
+  
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  © 2025–2026 – Université Cheikh Hamidou KANE – Master Génie Logiciel
+</footer>
